@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Accessibility, ArrowLeft, ArrowRight, Award, BookOpen, BriefcaseBusiness, Check, ChevronRight, Compass, Coins, Flame, Globe2, Lightbulb, Menu, Plus, Sparkles, Target, TrendingUp, Wallet, X } from 'lucide-react'
 import { FaqSection, LearningSections } from '@/components/home-learning-sections'
 
@@ -33,6 +33,10 @@ export default function Home() {
   const [goals,setGoals] = useState<Goal[]>([])
   const [goalText,setGoalText] = useState('')
   const [showGoal,setShowGoal] = useState(false)
+  const [exploreOpen,setExploreOpen] = useState(false)
+  const [activeSection,setActiveSection] = useState('home')
+  const [scrolled,setScrolled] = useState(false)
+  const pageHistory = useRef<string[]>(['home'])
   const [selectedSkills,setSelectedSkills] = useState<string[]>([])
   const [selectedInterests,setSelectedInterests] = useState<string[]>([])
   const t = copy[lang]
@@ -48,14 +52,83 @@ export default function Home() {
   },[])
   useEffect(()=>{ localStorage.setItem('finnova-progress-v1',JSON.stringify({goals,skills:selectedSkills,interests:selectedInterests})) },[goals,selectedSkills,selectedInterests])
   const doneGoals = useMemo(()=>goals.filter(g=>g.done).length,[goals])
-  const navigate = (to:string)=>{setPage(to); setMenuOpen(false); setChoice(null); window.scrollTo({top:0,behavior:'smooth'})}
+  const navigate = (to:string)=>{
+    if(to===page){setMenuOpen(false);setExploreOpen(false);if(to==='home')document.getElementById('home')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+    pageHistory.current.push(to)
+    window.history.pushState({finnovaPage:to},'',window.location.href)
+    setPage(to); setMenuOpen(false); setExploreOpen(false); setChoice(null)
+    window.scrollTo({top:0,behavior:'smooth'})
+  }
+  const navigateBack = ()=>{
+    if(pageHistory.current.length>1 && window.history.state?.finnovaPage){window.history.back();return}
+    const fallback=page==='journeys'?'home':'journeys'
+    pageHistory.current=[fallback]
+    window.history.replaceState({finnovaPage:fallback},'',window.location.href)
+    setPage(fallback);setMenuOpen(false);setExploreOpen(false)
+    window.scrollTo({top:0,behavior:'smooth'})
+  }
+  const goToSection = (id:string)=>{
+    setMenuOpen(false);setExploreOpen(false);setActiveSection(id)
+    if(page!=='home'){
+      pageHistory.current.push('home')
+      window.history.pushState({finnovaPage:'home',finnovaSection:id},'',window.location.href)
+      setPage('home')
+      window.setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}),80)
+    } else document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})
+  }
+  useEffect(()=>{
+    const updateScroll=()=>setScrolled(window.scrollY>8)
+    window.addEventListener('scroll',updateScroll,{passive:true})
+    return()=>window.removeEventListener('scroll',updateScroll)
+  },[])
+  useEffect(()=>{
+    const syncPage=(event:PopStateEvent)=>{
+      const destination=typeof event.state?.finnovaPage==='string'?event.state.finnovaPage:'home'
+      if(pageHistory.current.length>1)pageHistory.current.pop()
+      setPage(destination);setMenuOpen(false);setExploreOpen(false)
+      const section=event.state?.finnovaSection
+      if(destination==='home'&&typeof section==='string')window.setTimeout(()=>document.getElementById(section)?.scrollIntoView({behavior:'smooth',block:'start'}),0)
+    }
+    window.addEventListener('popstate',syncPage)
+    return()=>window.removeEventListener('popstate',syncPage)
+  },[])
+  useEffect(()=>{
+    if(page!=='home')return
+    const ids=['home','journeys','pillars','how-it-works','learning-preview','learning-areas','better-way','faq']
+    const updateActiveSection=()=>{
+      let visible='home'
+      ids.forEach(id=>{const element=document.getElementById(id);if(element&&element.getBoundingClientRect().top<=120)visible=id})
+      setActiveSection(visible)
+    }
+    window.addEventListener('scroll',updateActiveSection,{passive:true})
+    updateActiveSection()
+    return()=>window.removeEventListener('scroll',updateActiveSection)
+  },[page])
   const startJourney = (type:JourneyId)=>{setJourney(type==='kids'||type==='inclusive-kids'?'kids':'students');navigate(type==='inclusive-kids'||type==='inclusive-students'?type:'dashboard')}
   const addGoal = ()=>{if (!goalText.trim()) return; setGoals(prev=>[{id:Date.now(),title:goalText.trim(),category:rtl?'شخصي':'Personal',progress:10,done:false},...prev]);setGoalText('');setShowGoal(false)}
   const toggleSkill=(item:string)=>setSelectedSkills(v=>v.includes(item)?v.filter(x=>x!==item):[...v,item])
   const toggleInterest=(item:string)=>setSelectedInterests(v=>v.includes(item)?v.filter(x=>x!==item):[...v,item])
 
   const Logo = ()=><button className="brand" onClick={()=>navigate('home')} aria-label="Finnova home"><span className="brand-mark"><Sparkles size={19}/></span><span>finnova<span className="brand-dot">.</span><small>{t.tagline}</small></span></button>
-  const Header = ()=><header className="site-header"><div className="nav-shell"><Logo/><nav className={menuOpen?'nav-links open':'nav-links'} aria-label="Main navigation"><button onClick={()=>navigate('home')}>{t.home}</button><button onClick={()=>navigate('about')}>{t.about}</button><button onClick={()=>page==='home'?document.getElementById('journeys')?.scrollIntoView({behavior:'smooth'}):navigate('journeys')}>{t.journeys}</button><button onClick={()=>document.getElementById('pillars')?.scrollIntoView({behavior:'smooth'})}>{t.features}</button></nav><div className="nav-actions"><button className="language" onClick={()=>setLang(lang==='en'?'ar':'en')} aria-label="Switch language"><Globe2 size={16}/>{lang==='en'?'عربي':'English'}</button><button className="button button-small" onClick={()=>navigate('journeys')}>{t.getStarted}<ArrowRight size={16}/></button><button className="mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={menuOpen?t.close:t.menu}>{menuOpen?<X/>:<Menu/>}</button></div></div></header>
+  const sectionLinks=[
+    {id:'how-it-works',label:rtl?'كيف تعمل فينوفا':'How Finnova works'},
+    {id:'pillars',label:rtl?'نهج فينوفا':'Finnova approach'},
+    {id:'learning-areas',label:rtl?'مجالات التعلم':'Learning areas'},
+    {id:'learning-preview',label:rtl?'التعلم بالتجربة':'Learning by doing'},
+    {id:'better-way',label:rtl?'طريق أفضل للمستقبل':'A better way forward'},
+    {id:'faq',label:rtl?'الأسئلة الشائعة':'FAQ'},
+  ]
+  const Header = ()=><header className={`site-header ${scrolled?'is-scrolled':''}`}><div className="nav-shell"><Logo/><nav className={`nav-links ${menuOpen?'open':''}`} aria-label={rtl?'التنقل الرئيسي':'Main navigation'}>
+    <button className={page==='home'&&activeSection==='home'?'active':''} onClick={()=>navigate('home')}>{t.home}</button>
+    <button className={page==='home'&&activeSection==='journeys'?'active':''} onClick={()=>goToSection('journeys')}>{t.journeys}</button>
+    <div className={`nav-explore ${exploreOpen?'expanded':''}`}><button aria-expanded={exploreOpen} aria-haspopup="true" onClick={()=>setExploreOpen(value=>!value)}>{rtl?'استكشف':'Explore'}<ChevronRight className="explore-chevron" size={14}/></button><div className="nav-explore-menu">{sectionLinks.slice(0,4).map(link=><button key={link.id} className={activeSection===link.id?'active':''} onClick={()=>goToSection(link.id)}>{link.label}</button>)}</div></div>
+    {sectionLinks.slice(4).map(link=><button key={link.id} className={activeSection===link.id?'active':''} onClick={()=>goToSection(link.id)}>{link.label}</button>)}
+    <div className="nav-mobile-extras">{sectionLinks.slice(0,4).map(link=><button key={link.id} className={activeSection===link.id?'active':''} onClick={()=>goToSection(link.id)}>{link.label}</button>)}</div>
+    <button className="nav-mobile-home" onClick={()=>navigate('home')}>{t.home}</button>
+    <button className="nav-mobile-journeys" onClick={()=>goToSection('journeys')}>{t.journeys}</button>
+    <button className="nav-mobile-about" onClick={()=>navigate('about')}>{t.about}</button>
+    <button className="nav-mobile-start" onClick={()=>navigate('journeys')}>{t.getStarted}<ArrowRight size={16}/></button>
+  </nav><div className="nav-actions"><button className="language" onClick={()=>setLang(lang==='en'?'ar':'en')} aria-label="Switch language"><Globe2 size={16}/>{lang==='en'?'عربي':'English'}</button><button className="button button-small" onClick={()=>navigate('journeys')}>{t.getStarted}<ArrowRight size={16}/></button><button className="mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen?t.close:t.menu}>{menuOpen?<X/>:<Menu/>}</button></div></div></header>
   const journeyOptions = [
     {id:'kids' as const,title:t.kids,subtitle:t.kidsSub,description:t.kidsDesc,audience:t.age,icon:Sparkles,theme:'kids',image:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=82',alt:rtl?'أطفال يشاركون في نشاط تعليمي':'Children taking part in a classroom learning activity',action:t.startAdventure},
     {id:'inclusive-kids' as const,title:t.inclusiveKids,subtitle:t.inclusiveKidsSub,description:t.inclusiveKidsDesc,audience:t.age,icon:Accessibility,theme:'inclusive-kids',image:'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=82',alt:rtl?'طفل يرتدي نظارات ويشارك في نشاط صفي مع زملائه':'A child wearing glasses works on a classroom activity alongside classmates',action:t.start},
@@ -63,14 +136,16 @@ export default function Home() {
     {id:'inclusive-students' as const,title:t.inclusiveStudents,subtitle:t.inclusiveStudentsSub,description:t.inclusiveStudentsDesc,audience:t.audience,icon:Accessibility,theme:'inclusive-students',image:'https://images.pexels.com/photos/4063592/pexels-photo-4063592.jpeg?auto=compress&cs=tinysrgb&w=900',alt:rtl?'شخص يستخدم كرسياً متحركاً ويعمل على حاسوب محمول في مساحة تعليمية مضيئة':'A wheelchair user works at a laptop in a bright shared workspace',action:t.start},
   ]
   const JourneyCards=()=> <div className="journey-grid">{journeyOptions.map(card=>{const Icon=card.icon;return <article className={`journey-card ${card.theme}-card`} role="link" tabIndex={0} aria-label={`${card.title}: ${card.subtitle}`} key={card.id} onClick={()=>startJourney(card.id)} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();startJourney(card.id)}}}><div className="card-top"><span className="age-tag">{card.audience}</span><span className={`journey-icon ${card.theme}-icon`} aria-hidden="true"><Icon size={19}/></span></div><div className={`journey-art ${card.theme}-mini-art`}><img className="journey-photo" src={card.image} alt={card.alt} loading="lazy"/></div><div className="journey-card-copy"><h3>{card.title}</h3><strong>{card.subtitle}</strong><p>{card.description}</p><span className="text-link" aria-hidden="true">{card.action}<ArrowRight size={17}/></span></div></article>})}</div>
+  const currentPageTitle=page==='about'?t.about:page==='journeys'?t.journeys:page==='inclusive-kids'?t.inclusiveKids:page==='inclusive-students'?t.inclusiveStudents:page==='dashboard'?t.dashboard:page==='challenges'?t.challenges:page==='future'?t.future:page==='progress'?t.progress:page==='achievements'?t.achievements:page==='interests'?t.interests:page==='money'?t.money:t.balanceNav
+  const BackTrail=()=> <div className="internal-navigation wrap"><button className="back-button" onClick={navigateBack}><ArrowLeft size={17}/>{rtl?'رجوع':'Back'}</button><nav className="breadcrumbs" aria-label={rtl?'مسار التنقل':'Breadcrumb'}><button onClick={()=>navigate('home')}>{t.home}</button><ChevronRight size={13}/>{page!=='about'&&page!=='journeys'&&<><button onClick={()=>goToSection('journeys')}>{t.journeys}</button><ChevronRight size={13}/></>}{page!=='journeys'&&page!=='about'&&page!=='inclusive-kids'&&page!=='inclusive-students'&&<><span>{journey==='kids'?t.kids:t.students}</span><ChevronRight size={13}/></>}<span aria-current="page">{currentPageTitle}</span></nav></div>
   const footer = <footer className="footer"><div className="footer-inner"><Logo/><span>{t.footer}</span><button onClick={()=>navigate('about')}>{t.about}</button></div></footer>
 
   const renderHome=()=> <>
-    <section className="hero wrap"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/>{t.eyebrow}</div><h1>{t.hero}</h1><p className="hero-description">{t.intro}</p><div className="hero-actions"><button className="button" onClick={()=>navigate('journeys')}>{t.explore}<ArrowRight size={18}/></button><button className="button button-outline" onClick={()=>navigate('about')}>{t.discover}<ChevronRight size={17}/></button></div><div className="hero-proof"><div className="proof-avatars"><span>✦</span><span>↗</span><span>◎</span></div><span>{t.today}</span></div></div><div className="hero-art"><img className="hero-photo" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=85" alt={rtl?'طلاب يتعلمون ويتعاونون معاً':'Students learning and collaborating around a table'} loading="eager" fetchPriority="high"/><div className="photo-caption"><span className="photo-caption-icon"><Sparkles size={17}/></span><span><strong>{rtl?'خطوة صغيرة، إمكانات كبيرة':'Small steps, real possibilities'}</strong><small>{rtl?'التعلم يبدأ من الحياة':'Learning for real life'}</small></span></div></div></section>
+    <section className="hero wrap" id="home"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/>{t.eyebrow}</div><h1>{t.hero}</h1><p className="hero-description">{t.intro}</p><div className="hero-actions"><button className="button" onClick={()=>navigate('journeys')}>{t.explore}<ArrowRight size={18}/></button><button className="button button-outline" onClick={()=>navigate('about')}>{t.discover}<ChevronRight size={17}/></button></div><div className="hero-proof"><div className="proof-avatars"><span>✦</span><span>↗</span><span>◎</span></div><span>{t.today}</span></div></div><div className="hero-art"><img className="hero-photo" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=85" alt={rtl?'طلاب يتعلمون ويتعاونون معاً':'Students learning and collaborating around a table'} loading="eager" fetchPriority="high"/><div className="photo-caption"><span className="photo-caption-icon"><Sparkles size={17}/></span><span><strong>{rtl?'خطوة صغيرة، إمكانات كبيرة':'Small steps, real possibilities'}</strong><small>{rtl?'التعلم يبدأ من الحياة':'Learning for real life'}</small></span></div></div></section>
     <section className="journeys-section" id="journeys"><div className="wrap"><div className="section-heading"><span className="eyebrow">{t.journeys}</span><h2>{t.journeyTitle}</h2><p>{t.journeyIntro}</p></div><JourneyCards/></div></section>
     <section className="pillars-section" id="pillars"><div className="wrap"><div className="section-heading"><span className="eyebrow">FINNOVA APPROACH</span><h2>{t.pillars}</h2><p>{t.pillarIntro}</p></div><div className="pillar-grid"><article className="pillar-card"><span className="pillar-icon teal"><Lightbulb/></span><h3>{t.smart}</h3><p>{t.smartDesc}</p><span className="pillar-number">01</span></article><article className="pillar-card"><span className="pillar-icon orange"><Wallet/></span><h3>{t.life}</h3><p>{t.lifeDesc}</p><span className="pillar-number">02</span></article><article className="pillar-card"><span className="pillar-icon yellow"><Compass/></span><h3>{t.futurePillar}</h3><p>{t.futureDesc}</p><span className="pillar-number">03</span></article></div></div></section>
     <LearningSections lang={lang}/>
-    <section className="why-section"><div className="wrap why-wrap"><div className="why-copy"><span className="eyebrow">A BETTER WAY FORWARD</span><h2>{t.why}</h2><p className="why-intro">Finnova makes room for curiosity, practice, and learning at your own pace.</p><button className="button" onClick={()=>navigate('journeys')}>{t.getStarted}<ArrowRight size={18}/></button></div><div className="why-photo-frame"><img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=82" alt={rtl?'شباب يتعاونون على التخطيط لأهدافهم':'Young adults collaborating and planning their goals'} loading="lazy"/><span className="why-photo-note"><Target size={17}/>{rtl?'خطط لمستقبل يشبهك':'Build a future that feels like yours'}</span></div><div className="benefit-list">{t.benefits.map((b,i)=><div className="benefit" key={b}><span><Check size={16}/></span>{b}</div>)}</div></div></section>
+    <section className="why-section" id="better-way"><div className="wrap why-wrap"><div className="why-copy"><span className="eyebrow">A BETTER WAY FORWARD</span><h2>{t.why}</h2><p className="why-intro">Finnova makes room for curiosity, practice, and learning at your own pace.</p><button className="button" onClick={()=>navigate('journeys')}>{t.getStarted}<ArrowRight size={18}/></button></div><div className="why-photo-frame"><img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=82" alt={rtl?'شباب يتعاونون على التخطيط لأهدافهم':'Young adults collaborating and planning their goals'} loading="lazy"/><span className="why-photo-note"><Target size={17}/>{rtl?'خطط لمستقبل يشبهك':'Build a future that feels like yours'}</span></div><div className="benefit-list">{t.benefits.map((b,i)=><div className="benefit" key={b}><span><Check size={16}/></span>{b}</div>)}</div></div></section>
     <FaqSection lang={lang}/>
     <section className="final-cta"><div className="wrap final-inner"><span className="eyebrow">YOUR NEXT CHAPTER</span><h2>{t.final}</h2><p>{t.finalSub}</p><button className="button button-light" onClick={()=>navigate('journeys')}>{t.getStarted}<ArrowRight size={18}/></button><span className="cta-spark spark-a">✦</span><span className="cta-spark spark-b">✳</span></div></section>
   </>
@@ -110,5 +185,5 @@ export default function Home() {
   else if(page==='achievements')content=<AchievementsPage/>
   else content=<DashboardShell><div className="dash-content page-content"><div className="page-title"><span className="eyebrow">{page==='money'?t.money:t.balanceNav}</span><h1>{page==='money'?t.money:t.balanceNav}</h1><p>{page==='money'?(rtl?'تعلم اتخاذ خيارات واعية حول الادخار والإنفاق.':'Build awareness around saving, spending, needs, and wants.'):(rtl?'اكتشف طرقاً عملية لتنظيم وقتك وتحديد أولوياتك.':'Explore practical ways to organize your time and priorities.')}</p></div><div className="activity-list panel">{(page==='money'?[t.scenario,rtl?'الاحتياجات والرغبات':'Needs and wants',rtl?'التخطيط للطوارئ':'Planning for the unexpected']:[rtl?'ابنِ إيقاعاً للدراسة':'Build a study rhythm',rtl?'خصص وقتاً للراحة':'Make space for rest',rtl?'اختر أولوياتك':'Choose your priorities']).map((v,i)=><button key={i} className="activity-row" onClick={()=>navigate('challenges')}><span className={'activity-icon '+['mint','peach','butter'][i]}>{i===0?<Coins/>:i===1?<BookOpen/>:<Target/>}</span><span><strong>{v}</strong><small>{rtl?'نشاط تفاعلي · ٨ دقائق':'Interactive activity · 8 min'}</small></span><ChevronRight/></button>)}</div><Guide/><button className="button" onClick={()=>navigate('challenges')}>{t.scenario}<ArrowRight/></button></div></DashboardShell>
 
-  return <div className={rtl?'app rtl':'app'} dir={rtl?'rtl':'ltr'}><Header/>{content}{(page==='home'||page==='about'||page==='journeys')&&footer}{showGoal&&page!=='future'&&null}</div>
+  return <div className={rtl?'app rtl':'app'} dir={rtl?'rtl':'ltr'}><Header/>{page!=='home'&&<BackTrail/>}{content}{(page==='home'||page==='about'||page==='journeys')&&footer}{showGoal&&page!=='future'&&null}</div>
 }
