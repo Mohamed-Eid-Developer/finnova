@@ -93,4 +93,36 @@
 @keyframes photo-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:800px){.hero-art{width:min(100%,620px);aspect-ratio:1.17;margin-inline:auto}.hero-photo{border-radius:28px 28px 82px 28px}.photo-caption{left:-9px;bottom:18px}.why-wrap{grid-template-columns:1fr;gap:26px}.why-copy{max-width:620px}.why-photo-frame{height:clamp(220px,56vw,340px)}.benefit-list{grid-column:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.final-cta{padding:74px 0}}
 @media(max-width:520px){.hero-art{width:100%;aspect-ratio:1.08}.hero-photo{border-radius:22px 22px 62px 22px}.photo-caption{left:8px;bottom:12px;padding:10px 12px;border-radius:14px}.photo-caption-icon{width:32px;height:32px}.photo-caption strong{font-size:10px}.photo-caption small{font-size:9px}.journey-art{aspect-ratio:1.7}.journey-photo{border-radius:18px}.benefit-list{grid-template-columns:1fr;gap:9px}.benefit{min-height:54px}.why-photo-note{left:10px;bottom:10px;padding:9px 11px;font-size:10px}.final-cta{padding:62px 0}.final-inner h2{font-size:clamp(32px,9vw,42px)}}
+
+.journey-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:18px}
+.journey-card{display:flex;flex-direction:column;min-width:0;min-height:100%;padding:19px 17px 21px;background:#fff;border-color:#e4ebe3}
+.kids-card,.students-card,.inclusive-kids-card,.inclusive-students-card{background:#fff;border-color:#e4ebe3}
+.inclusive-kids-icon{background:#e6f2ec;color:#367b69}.inclusive-students-icon{background:#fff0da;color:#9b6d2e}
+.journey-card-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:14px 0 0}
+.journey-card-copy h3{min-height:2.45em;margin:0 0 7px;font-size:20px;line-height:1.22;letter-spacing:-.5px;color:#303b39}
+.journey-card-copy>strong{min-height:2.8em;font-size:12px;line-height:1.45;color:#3b7568}
+.journey-card-copy p{flex:1;margin:10px 0 14px;color:#53615b;font-size:12px;line-height:1.65}
+.journey-card .text-link{margin-top:auto;color:#276f62}
+.journey-art{height:auto;aspect-ratio:4/3;margin:12px 0 0}
+.journey-photo{object-position:center 45%}
+.journey-icon{flex:0 0 42px}
+.inclusive-entry{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,70px);align-items:center;padding-block:74px 92px}
+.inclusive-entry-copy{max-width:610px}
+.inclusive-entry-copy h1{margin:15px 0 12px;font-size:clamp(36px,4.5vw,54px);line-height:1.08;letter-spacing:-1.8px}
+.inclusive-entry-copy>strong{display:block;color:#327969;font-size:17px;line-height:1.5}
+.inclusive-entry-copy>p{color:#53615b;font-size:15px;line-height:1.75}
+.inclusive-status{margin-top:26px;padding:20px 22px;border:1px solid #dce8df;border-radius:20px;background:#fff}
+.inclusive-status h2{margin:0 0 12px;font-size:16px}
+.inclusive-status ul{display:grid;gap:9px;padding:0;margin:0 0 15px;list-style:none}
+.inclusive-status li{display:flex;align-items:center;gap:9px;color:#3e5b50;font-size:13px;line-height:1.5}
+.inclusive-status li svg{flex:0 0 auto;color:#328775}
+.inclusive-status>p{margin:0;color:#52615b;font-size:12px;line-height:1.65}
+.inclusive-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.inclusive-entry-photo{height:clamp(300px,42vw,510px);overflow:hidden;border-radius:28px 28px 92px 28px;box-shadow:0 24px 58px #303b3918}
+.inclusive-entry-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.journey-card:focus-visible{outline:3px solid #276f62;outline-offset:4px}
+@media(max-width:1050px){.journey-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.journey-card{padding:22px}.journey-art{aspect-ratio:1.8}}
+@media(max-width:800px){.journey-grid{max-width:760px;grid-template-columns:repeat(2,minmax(0,1fr))}.inclusive-entry{grid-template-columns:1fr;padding-block:48px 66px}.inclusive-entry-photo{grid-row:1;height:clamp(250px,55vw,400px)}}
+@media(max-width:520px){.journey-grid{grid-template-columns:1fr;gap:16px}.journey-card{padding:19px}.journey-art{aspect-ratio:1.75}.journey-card-copy{padding-top:15px}.journey-card-copy h3,.journey-card-copy>strong{min-height:0}.journey-card-copy h3{font-size:22px}.journey-card-copy p{font-size:13px}.inclusive-entry{padding-block:34px 52px}.inclusive-entry-photo{height:240px;border-radius:22px 22px 64px 22px}.inclusive-entry-copy h1{font-size:36px}.inclusive-actions{flex-direction:column;align-items:stretch}.inclusive-actions .button{width:100%}}
+@media(prefers-reduced-motion:reduce){.journey-card,.journey-photo,.inclusive-entry-photo img{transition:none!important;scroll-behavior:auto!important}}
 @media(prefers-reduced-motion:reduce){.hero-art,.photo-caption,.step-item{animation:none!important}.journey-photo,.why-photo-frame>img,.pillar-card,.benefit{transition:none!important}}

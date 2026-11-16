@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Finnova — Think Today. Shape Tomorrow.',
-  description: 'Explore everyday decisions, build practical life skills, and shape a future that feels like yours with Finnova.',
+  title: 'Finnova — Learn, grow, and shape your future',
+  description: 'A welcoming place for every learner to explore everyday decisions, build practical life skills, and shape a future that feels like theirs.',
   generator: 'v0.app',
   icons: {
     icon: [
