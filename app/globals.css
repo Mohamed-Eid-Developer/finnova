@@ -230,3 +230,11 @@ body,.app{background:#FFF9F0;color:#17283B}
 .footer,.site-footer{background:#0B1F38;color:#F5EBDD;border-color:#31445B}.footer-inner>button{color:#F5EBDD}.footer-inner>button:hover{color:#D6A64F}
 @media(max-width:900px){.nav-links{background:#0B1F38;border-color:#31445B}.nav-explore-menu{background:#17283B}.nav-explore-menu button{color:#F5EBDD}.nav-mobile-start{background:#D6A64F!important;color:#0B1F38!important}.nav-mobile-start:hover{background:#E7BC69!important}}
 
+:root{--cream:#E8D5B8;--mint:#DDC5A3;--white:#E8D5B8;--line:#BFA983;--background:#E8D5B8;--card:#E8D5B8;--popover:#E8D5B8;--secondary:#DDC5A3;--accent:#DDC5A3;--border:#BFA983;--input:#BFA983}
+body,.app{background:#E8D5B8;color:#17283B}
+.journeys-section,.learning-preview-section,.faq-section,.journey-card,.pillar-card,.benefit,.learning-area,.preview-card,.faq-item,.inclusive-status,.continue-panel,.recent-panel,.dashboard-achievements,.dashboard-area-card,.stat-card,.activity-catalog,.student-catalog,.kids-activity-card,.student-activity-card,.student-challenge-card,.activity-completion,.student-completion,.student-dashboard-activities,.student-result-plan,.journey-card .text-link,.nav-explore-menu{background:#E8D5B8}
+.learning-how,.learning-areas-section,.pillars-section,.how-section,.kids-card,.students-card,.inclusive-kids-card,.inclusive-students-card,.journey-icon,.learning-step-icon,.learning-area-icon,.photo-caption-icon,.preview-prompt-icon,.button-secondary:hover,.text-link:hover,.back-button:hover,.activity-back,.student-inclusive-note,.inclusive-note,.student-inclusive-note button,.student-choice:hover,.student-choice.selected,.preview-option:hover,.preview-option.selected,.preview-feedback{background:#DDC5A3}
+.card-step,.side-nav>button:hover,.journey-switch,.streak,.side-nav>button.active,.dashboard-welcome-mark,.preview-option-number,.benefit-list .benefit:hover{background:#DCC4A2}
+.side-nav>button.active{background:#D6A64F;color:#0B1F38}
+
+
