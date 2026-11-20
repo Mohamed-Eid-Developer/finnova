@@ -237,4 +237,18 @@ body,.app{background:#E8D5B8;color:#17283B}
 .card-step,.side-nav>button:hover,.journey-switch,.streak,.side-nav>button.active,.dashboard-welcome-mark,.preview-option-number,.benefit-list .benefit:hover{background:#DCC4A2}
 .side-nav>button.active{background:#D6A64F;color:#0B1F38}
 
+.learning-steps{gap:14px}
+.learning-step{padding:22px 18px 20px;border:1px solid #0B1F38;border-radius:18px;background:#E8D5B8;box-shadow:0 5px 16px #0B1F3810;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.learning-step:hover{transform:translateY(-3px);border-color:#D6A64F;box-shadow:0 12px 24px #0B1F3818}
+.learning-step-icon{border-color:#D6A64F;background:#0B1F38;color:#D6A64F;box-shadow:0 5px 15px #0B1F3818}
+.learning-step-number{color:#8A682F}
+.learning-step-connector{display:none}
+.learning-area{background:#0B1F38;border:1px solid #B88A42;color:#F5EBDD;box-shadow:0 8px 22px #0B1F381a;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.learning-area:hover{transform:translateY(-5px);border-color:#D6A64F;box-shadow:0 16px 32px #0B1F3828}
+.learning-area h3,.learning-area-index{color:#D6A64F}
+.learning-area p{color:#F5EBDD}
+.learning-area-icon{background:#17283B;color:#D6A64F;border:1px solid #B88A42}
+@media(max-width:520px){.learning-steps{gap:13px}.learning-step{padding:19px 13px 17px}}
+@media(prefers-reduced-motion:reduce){.learning-step{transition:none}}
+
 
