@@ -1,5 +1,9 @@
 # Finnova – Think Today. Shape Tomorrow.
 
+---
+![Finnova Banner](finnova-banner.png)
+---
+
 Finnova is an interactive learning platform designed to help children, students, and adults develop practical life skills through real-life situations, decision-making activities, and engaging learning experiences.
 
 Rather than memorizing answers, learners explore choices, understand possible consequences, and build confidence in shaping their future.
